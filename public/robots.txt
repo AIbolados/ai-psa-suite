@@ -1,0 +1,3 @@
+# AI PSA Suite — Operational ERP & AI CRM Platform
+User-agent: *
+Disallow: /

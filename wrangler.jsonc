@@ -1,0 +1,26 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "ai-psa-suite",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2025-03-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "observability": {
+    "enabled": true,
+    "traces": {
+      "enabled": true
+    }
+  },
+  // keep_names inyecta __name() en funciones serializadas al navegador (rompe next-themes).
+  "keep_names": false,
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "services": [
+    { "binding": "WORKER_SELF_REFERENCE", "service": "ai-psa-suite" }
+  ],
+  "vars": {
+    "STORE_ALLOWED_ORIGINS": "https://store.example.com,http://127.0.0.1:4321,http://localhost:4321"
+  }
+  // Secretos en producción: cargar exclusivamente con `wrangler secret put <NOMBRE>`.
+}

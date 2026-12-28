@@ -1,0 +1,17 @@
+.env*
+!.env.example
+!web-project/.env.example
+node_modules/
+.next/
+.open-next/
+.wrangler/
+.dev.vars
+*.tsbuildinfo
+insumos/
+scripts/__pycache__/
+**/__pycache__/
+.pytest_cache/
+web-project/dist/
+web-project/.astro/
+web-project/.wrangler/
+web-project/.dev.vars

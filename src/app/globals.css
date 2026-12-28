@@ -1,0 +1,78 @@
+@import "tailwindcss";
+
+/* Tailwind v4: modo oscuro por clase (next-themes attribute="class") */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Design tokens — AI PSA Suite */
+@theme {
+  --color-gt-green: #00832f;
+  --color-gt-green-dark: #00782a;
+  --color-gt-yellow: #fcde00;
+  --color-gt-ink: #0d141a;
+  --color-gt-gray: #545454;
+  --color-gt-surface: #f4f7f4;
+
+  /* Semánticos (se redefinen en .dark) */
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-border: var(--border);
+  --color-muted: var(--muted);
+  --color-brand: var(--brand);
+  --color-brand-text: var(--brand-text);
+
+  /* Estados de seguimiento */
+  --color-st-ok: var(--st-ok);
+  --color-st-warn: var(--st-warn);
+  --color-st-bad: var(--st-bad);
+  --color-st-neutral: var(--st-neutral);
+
+  --font-sans: var(--font-inter), system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+:root {
+  --background: #f4f7f4;
+  --foreground: #0d141a;
+  --card: #ffffff;
+  --border: #dfe5df;
+  --muted: #545454;
+  --brand: #00832f;
+  --brand-text: #00782a;
+  --st-ok: #00782a;
+  --st-warn: #a15c00;
+  --st-bad: #b42318;
+  --st-neutral: #545454;
+}
+
+.dark {
+  --background: #0d141a;
+  --foreground: #e8efe9;
+  --card: #141d25;
+  --border: #25323d;
+  --muted: #a3b0ab;
+  --brand: #00832f;
+  --brand-text: #43d17a;
+  --st-ok: #43d17a;
+  --st-warn: #f5b546;
+  --st-bad: #ff7b72;
+  --st-neutral: #a3b0ab;
+}
+
+html {
+  color-scheme: light;
+}
+html.dark {
+  color-scheme: dark;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+:focus-visible {
+  outline: 2px solid var(--brand-text);
+  outline-offset: 2px;
+}

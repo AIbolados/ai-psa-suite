@@ -1,0 +1,80 @@
+name: Security Scan (Secrets + SAST + Audit)
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+  workflow_dispatch:
+
+concurrency:
+  group: security-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  secret-scanning:
+    name: Secret Scanning (Gitleaks OSS)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Install Gitleaks OSS
+        run: |
+          curl -sSL https://github.com/gitleaks/gitleaks/releases/download/v8.24.2/gitleaks_8.24.2_linux_x64.tar.gz \
+            | tar -xz -C /usr/local/bin gitleaks
+      - name: Scan repository for secrets
+        run: gitleaks dir . --redact --verbose --exit-code 1
+
+  sast-semgrep:
+    name: Code Scanning (Semgrep OSS)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - name: Run Semgrep OSS
+        run: |
+          pip install --quiet semgrep
+          CONFIGS="--config p/security-audit --config p/secrets"
+          if find . -maxdepth 3 -name "package.json" -not -path "*/node_modules/*" | grep -q .; then
+            CONFIGS="$CONFIGS --config p/typescript --config p/javascript"
+          fi
+          if find . -maxdepth 3 \( -name "pyproject.toml" -o -name "requirements.txt" \) | grep -q .; then
+            CONFIGS="$CONFIGS --config p/python"
+          fi
+          semgrep scan $CONFIGS --severity ERROR --error .
+
+  dependency-audit:
+    name: Dependency Audit (npm / Python)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Audit npm lockfiles
+        if: hashFiles('**/package-lock.json') != ''
+        run: |
+          found=0
+          for lock in $(find . -name "package-lock.json" -not -path "*/node_modules/*"); do
+            dir=$(dirname "$lock")
+            echo "=== npm audit: $dir ==="
+            (cd "$dir" && npm audit --audit-level=moderate)
+            found=1
+          done
+          [ "$found" -eq 1 ]
+      - name: Audit Python dependencies
+        if: hashFiles('**/uv.lock', '**/requirements.txt') != ''
+        run: |
+          python3 -m pip install --quiet pip-audit uv
+          for uvlock in $(find . -name "uv.lock" -not -path "*/.venv/*"); do
+            dir=$(dirname "$uvlock")
+            echo "=== uv + pip-audit: $dir ==="
+            (cd "$dir" && uv export --frozen --no-hashes --no-emit-project -o /tmp/req.txt && pip-audit -r /tmp/req.txt --no-deps --disable-pip)
+          done
+          for req in $(find . -name "requirements.txt" -not -path "*/.venv/*"); do
+            echo "=== pip-audit: $req ==="
+            pip-audit -r "$req" --no-deps --disable-pip
+          done
